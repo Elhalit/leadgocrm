@@ -1,0 +1,209 @@
+🏢 Project Plan: Next-Generation Lead Management & Analytics CRM
+This plan outlines the architecture, features, and development roadmap for rebuilding the Lead Reporting System into a modern, real-time mini-CRM. The new system will leverage Go for a high-performance backend, PostgreSQL for a robust database, and Next.js for a dynamic, server-rendered frontend.
+
+## 🎯 Core Objectives
+Real-Time Data Ingestion: Transition from manual CSV/Excel uploads to a live, automated data stream from Zapier Tables via webhooks.
+
+Modern Tech Stack: Build a scalable and maintainable application using Go (Backend), PostgreSQL (Database), and Next.js (Frontend).
+
+Mini-CRM Functionality: Introduce salesperson profiles and a dynamic, rule-based engine for automatic lead assignment.
+
+Integrated Financial Tracking: Fetch advertising expenses in real-time from Meta Ads and Google Ads APIs and associate them with projects.
+
+Enhanced Analytics & Reporting: Deliver a fully dynamic and interactive reporting dashboard with customizable statuses, negative reasons, and advanced campaign/adset performance analysis.
+
+Scalability & Performance: Design an architecture that can handle future growth in data volume and feature complexity.
+
+## 🛠️ Recommended Technology Stack
+Backend: Go
+
+Web Framework: Gin Gonic or Echo (for high-performance routing and middleware).
+
+Database ORM: GORM (for rapid development) or sqlx (for more control).
+
+Real-time Communication: Gorilla WebSocket for pushing live updates to the frontend.
+
+Frontend: Next.js (React Framework)
+
+UI Components: shadcn/ui (as used in the original project, it's excellent).
+
+Data Fetching/State Management: TanStack Query (React Query) for server state management.
+
+Charts: Recharts or Chart.js for interactive data visualizations.
+
+Styling: Tailwind CSS.
+
+Database: PostgreSQL
+
+Chosen for its reliability, advanced features, and excellent performance with Go.
+
+DevOps & Deployment:
+
+Containerization: Docker and Docker Compose for consistent development and production environments.
+
+Deployment: A cloud provider like AWS, Google Cloud, or DigitalOcean.
+
+## 🏛️ Architectural Design
+We'll use a modular, service-oriented architecture to keep the system organized and scalable.
+
+Backend (Go)
+The backend will be a REST/GraphQL API with WebSocket support for real-time updates.
+
+API Layer (Controllers/Handlers): Exposes endpoints for the frontend (e.g., POST /webhook/zapier, GET /api/leads, GET /api/reports).
+
+Service Layer (Business Logic): Contains the core logic.
+
+LeadService: Handles lead processing, validation, and storage.
+
+AssignmentService: Manages the dynamic rules engine for assigning leads to salespeople.
+
+ReportService: Generates complex analytical reports.
+
+ExpenseService: Manages fetching and storing data from Meta/Google APIs.
+
+Data Access Layer (DAL): Interacts with the PostgreSQL database. This layer will abstract all database queries.
+
+Integration Layer: Contains separate modules for connecting to external APIs:
+
+Zapier Webhook Listener.
+
+Meta Marketing API Client.
+
+Google Ads API Client.
+
+Frontend (Next.js)
+The frontend will use the App Router in Next.js for a modern, component-based structure.
+
+Dashboard Pages: Server-Side Rendered (SSR) or Static Site Generated (SSG) pages for fast initial loads (e.g., Main Dashboard, Personnel Report, Expense Analysis).
+
+Interactive Components: Client-side components for tables, charts, and filters that need real-time updates.
+
+API Communication: Centralized API functions using fetch or axios, managed with TanStack Query for caching, re-fetching, and optimistic updates.
+
+Real-time Updates: A WebSocket connection will listen for backend events (e.g., new_lead_assigned) and update the UI without needing a page refresh.
+
+## 🗂️ Database Schema Design (PostgreSQL)
+Here's a simplified schema to get started.
+
+personnel (Salespeople)
+
+id (PK), name, email, created_at
+
+projects
+
+id (PK), name, created_at
+
+leads
+
+id (PK), zapier_record_id (UNIQUE), name_surname, phone_number, email, lead_type ('Satılık', 'Kiralık'), campaign_name, adset, raw_data (JSONB), created_at, project_id (FK), assigned_personnel_id (FK), status_id (FK), negative_reason_id (FK), notes
+
+lead_statuses (Dynamic Statuses)
+
+id (PK), name, color_hex
+
+negative_reasons (Dynamic Reasons for "Olumsuz")
+
+id (PK), reason_text
+
+assignment_rules
+
+id (PK), project_id (FK), lead_type, personnel_id (FK), distribution_weight (e.g., a number for weighted round-robin)
+
+expenses
+
+id (PK), project_id (FK), source ('Meta', 'Google', 'Manual'), amount, date, description
+
+ad_accounts
+
+id (PK), project_id (FK), platform ('Meta', 'Google'), account_id, api_token
+
+## 🚀 Development Phases & Milestones
+This project can be broken down into five logical phases.
+
+Phase 1: Foundation & Core Backend (1-2 Weeks)
+[ ] Setup Go Backend: Initialize the Go project, set up the Gin/Echo web server.
+
+[ ] Database Schema: Create the initial PostgreSQL schema using migrations.
+
+[ ] Core Models & DAL: Implement Go structs for all database tables and the functions to interact with them (CRUD).
+
+[ ] User/Personnel Management: Implement basic API endpoints for managing salespeople and projects.
+
+[ ] Containerization: Dockerize the Go application and PostgreSQL database for easy local setup.
+
+Phase 2: Real-Time Lead Ingestion & Assignment (2 Weeks)
+[ ] Zapier Webhook Endpoint: Create a secure endpoint in Go (/webhook/zapier) to receive new lead data.
+
+[ ] Lead Processing Logic: Implement the service to validate and save incoming lead data into the leads table.
+
+[ ] Assignment Rule Engine: Build the core logic for the AssignmentService. Initially, implement a simple round-robin assignment, then add the dynamic rule system.
+
+[ ] Basic Frontend Setup: Initialize the Next.js project and create a simple page to display incoming leads in a table.
+
+[ ] Real-time Push: Implement WebSocket logic to push new leads to the frontend as they arrive.
+
+Phase 3: Reporting Dashboard & UI (3 Weeks)
+[ ] Build the Main Dashboard: Replicate the UI from the screenshot using shadcn/ui and Next.js.
+
+[ ] Data Visualization: Integrate Recharts to create the dynamic pie, bar, and line charts for lead statuses, types, and negative reasons.
+
+[ ] Dynamic Filters: Implement the filters for Project, Date Range, Personnel, Status, etc.
+
+[ ] Admin Settings: Create pages for the admin to dynamically manage lead_statuses, negative_reasons, and assignment_rules.
+
+[ ] Lead Interaction: Allow salespeople to update lead status and, if negative, select a reason and add notes.
+
+Phase 4: Expense Tracking & Integrations (2-3 Weeks)
+[ ] Meta Ads API Integration: Develop the Go module to connect to the Meta Marketing API and fetch daily/campaign expenses.
+
+[ ] Google Ads API Integration: Do the same for the Google Ads API.
+
+[ ] Expense Storage: Create the backend logic to store fetched expenses and link them to projects.
+
+[ ] Manual Expense Entry: Build a UI for admins to add other expenses (e.g., agency fees).
+
+[ ] Expense Reporting Dashboard: Create a new dashboard page to visualize project expenses over time and calculate Cost Per Lead (CPL).
+
+Phase 5: Final Polish, AI & Deployment (2 Weeks)
+[ ] Campaign/Adset Analysis: Create a dedicated report to analyze performance by Campaign Name and Adset, showing lead count and CPL for each.
+
+[ ] AI Integration (Optional): Re-implement the Ollama integration for smart data processing or lead quality scoring if desired.
+
+[ ] Testing: Thoroughly test all features, including data validation, assignment rules, and API security.
+
+[ ] Deployment: Prepare the application for production and deploy it to your chosen cloud provider.
+
+## 🤖 Prompts for VS Code Copilot / Code Assistant
+Here are some specific, context-rich prompts you can use to accelerate development.
+
+Go Backend Prompts
+Go
+
+// Prompt 1: Setting up a basic Gin server
+// "Using the Go Gin framework, create a simple HTTP server that listens on port 8080. Include a /ping health check endpoint that returns a JSON response: {\"message\": \"pong\"}."
+
+// Prompt 2: GORM model for the Leads table
+// "Create a GORM model struct in Go for a 'Lead' table. It should include fields for ID (primary key), ZapierRecordID (string, unique), NameSurname (string), PhoneNumber (string), Email (string), LeadType (string), CampaignName (string), Adset (string), ProjectID (uint), AssignedPersonnelID (uint, nullable), StatusID (uint, nullable), and standard GORM timestamps."
+
+// Prompt 3: Gin handler for the Zapier webhook
+// "Write a Gin handler function in Go named 'HandleZapierWebhook'. It should bind the incoming JSON payload to a struct representing the Zapier data, log the received data, and then call a 'leadService.CreateLead' function with the parsed data. Handle potential binding errors with a 400 Bad Request response."
+PostgreSQL & SQL Prompts
+SQL
+
+-- Prompt 1: SQL to create the assignment_rules table
+-- "Write a PostgreSQL CREATE TABLE statement for 'assignment_rules'. It needs a primary key ID, a foreign key to 'projects', a foreign key to 'personnel', a 'lead_type' text field (e.g., 'Satılık' or 'Kiralık'), and a 'distribution_weight' integer with a default value of 1."
+
+-- Prompt 2: SQL query for a status report
+-- "Write a PostgreSQL query to get the count and percentage of leads for each status. The query should join the 'leads' table with the 'lead_statuses' table and group by the status name. The result should have columns: status_name, lead_count, and percentage."
+Next.js Frontend Prompts
+JavaScript
+
+// Prompt 1: Creating a dashboard layout component
+// "Create a React component in Next.js named 'DashboardLayout' using TypeScript. It should have a sidebar for navigation and a main content area that accepts children props. Use Tailwind CSS for styling."
+
+// Prompt 2: Fetching data with TanStack Query
+// "Write a custom React hook named 'useLeads' that uses TanStack Query's 'useQuery' hook to fetch data from the '/api/leads' endpoint. Include types for the API response. The query key should be ['leads']."
+
+// Prompt 3: Creating a Recharts Pie Chart
+// "Create a responsive pie chart component in React using the Recharts library. It should accept a 'data' prop with an array of objects, where each object has a 'name' and a 'value' key. Display a legend and a tooltip. Use shadcn/ui colors."
+This plan provides a solid foundation for your project. By following these phases and leveraging modern tools, you can build a powerful and scalable lead management system. Good luck!
